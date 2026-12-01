@@ -4,8 +4,11 @@
 #' de arco de círculo máximo mide exactamente una milla náutica (1852 m), es decir, con radio
 #' \code{1852*60*180/pi} = 6 366 707 m. Es un radio fijo, igual en todas las zonas
 #' (Porcupine, Cantábrico, Golfo de Cádiz), no depende de la latitud de la campaña.
-#' Comprobado con la campaña N26: con este radio 113 de 126 lances coinciden al metro con el
-#' recorrido del CAMP; los demás son lances con el recorrido desajustado respecto a sus posiciones.
+#' Comprobado en las tres zonas: con este radio coinciden al metro con el recorrido del CAMP
+#' 113 de 126 lances en N26 (Cantábrico), 85 de 86 en P09 (Porcupine, el otro a 1 m) y 51 de 51
+#' en 116 (Golfo de Cádiz). Los que no coinciden son lances con el recorrido desajustado
+#' respecto a sus posiciones. Un radio dependiente de la latitud de la campaña no reproduce el
+#' recorrido del CAMP en ninguna de las tres (0 a 71 coincidencias).
 #' @keywords internal
 #' @noRd
 .R_CAMP64<-1852*60*180/pi

@@ -51,8 +51,9 @@ La distancia entre largada y virada (\code{dist.hf}) se calcula con la fórmula 
 Haversine (\code{geosphere::distHaversine()}) sobre una esfera de radio
 \code{1852*60*180/pi} = 6 366 707 m, en la que 1' de arco mide una milla náutica.
 Es el mismo criterio con el que el CAMP calcula el recorrido, así que si el recorrido
-corresponde a las posiciones tecleadas \code{error.dist} sale 0 (en N26, 113 de 126 lances
-coinciden al metro) y lo que se separa de 0 son lances con el recorrido desajustado.
+corresponde a las posiciones tecleadas \code{error.dist} sale 0 y lo que se separa de 0 son
+lances con el recorrido desajustado. Comprobado en las tres zonas: coinciden al metro 113 de
+126 lances en N26 (Cantábrico), 85 de 86 en P09 (Porcupine) y 51 de 51 en 116 (Golfo de Cádiz).
 
 El radio es fijo y no depende de la latitud de la campaña: el CAMP usa el mismo en
 Porcupine, el Cantábrico y el Golfo de Cádiz, y \code{qcdistlan.camp64} tiene que

@@ -8,8 +8,9 @@
   (radio `1852*60*180/pi` = 6 366 707 m), en la nueva función interna
   `.dist_camp64()`. Antes se usaba el radio por defecto de `distHaversine()`
   (6 378 137 m), que desplazaba el gráfico `plot="dist"` un +0,2 % y dejaba en 0
-  justo los lances con el recorrido desajustado. Con N26, 113 de 126 lances
-  coinciden ahora al metro con el recorrido del CAMP. El radio es fijo en todas
+  justo los lances con el recorrido desajustado. Coinciden ahora al metro con
+  el recorrido del CAMP 113 de 126 lances en N26 (Cantábrico), 85 de 86 en P09
+  (Porcupine) y 51 de 51 en 116 (Golfo de Cádiz). El radio es fijo en todas
   las zonas (Porcupine, Cantábrico, Golfo de Cádiz), igual que en el CAMP; en la
   ayuda de `qcdistlan.camp64()` se detalla su desviación respecto al elipsoide
   WGS84 según la latitud (< 0,4 %). La columna `dist.hf` mantiene su nombre.
