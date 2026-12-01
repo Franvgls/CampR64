@@ -3,14 +3,16 @@
 ## Cambios
 * `qcdistlan.camp64()` y `datlan.camp64()` (y con ella `CAMPtoHH64()` y
   `CAMPtoHHnw64()` al rellenar recorridos con `fill.dist=TRUE`) calculan la
-  distancia entre largada y virada con `geosphere::distGeo()` (elipsoide
-  WGS84) en lugar de `geosphere::distHaversine()`. A la escala de un lance la
-  curvatura no influye, pero Haversine usa una esfera de radio ecuatorial y a
-  las latitudes de las campañas sobrestima las distancias un ~0,2 %, mientras
-  que el recorrido del CAMP está calculado sobre el elipsoide. Con el cambio el
-  gráfico `plot="dist"` queda centrado en 0 y los lances con el recorrido
-  desajustado destacan en lugar de quedar en 0. La columna `dist.hf` mantiene
-  su nombre por compatibilidad.
+  distancia entre largada y virada con el mismo criterio que el CAMP:
+  `geosphere::distHaversine()` sobre una esfera en la que 1' = 1 milla náutica
+  (radio `1852*60*180/pi` = 6 366 707 m), en la nueva función interna
+  `.dist_camp64()`. Antes se usaba el radio por defecto de `distHaversine()`
+  (6 378 137 m), que desplazaba el gráfico `plot="dist"` un +0,2 % y dejaba en 0
+  justo los lances con el recorrido desajustado. Con N26, 113 de 126 lances
+  coinciden ahora al metro con el recorrido del CAMP. El radio es fijo en todas
+  las zonas (Porcupine, Cantábrico, Golfo de Cádiz), igual que en el CAMP; en la
+  ayuda de `qcdistlan.camp64()` se detalla su desviación respecto al elipsoide
+  WGS84 según la latitud (< 0,4 %). La columna `dist.hf` mantiene su nombre.
 
 # CampR64 0.2.2
 Funciones auxiliares del PescaWin migradas desde CampR.

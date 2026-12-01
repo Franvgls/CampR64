@@ -12,13 +12,30 @@
 #' de dónde termine el barco al final del lance y de cómo lo mueva la corriente, así que
 #' hay que interpretarlo con más cautela que los de distancia y velocidad.
 #'
-#' La distancia entre largada y virada (\code{dist.hf}) se calcula con
-#' \code{geosphere::distGeo()} sobre el elipsoide WGS84, igual que el recorrido del CAMP.
-#' Hasta la versión 0.2.2 se usaba \code{distHaversine()}: la curvatura no tiene efecto
-#' a la escala de un lance, pero Haversine usa una esfera de radio ecuatorial (6378137 m)
-#' y a las latitudes de las campañas sobrestima las distancias en torno a un 0,2\%. Eso
-#' desplazaba todo el gráfico de distancias hacia +0,2\% y dejaba en 0 precisamente los
-#' lances con el recorrido desajustado.
+#' La distancia entre largada y virada (\code{dist.hf}) se calcula con la fórmula de
+#' Haversine (\code{geosphere::distHaversine()}) sobre una esfera de radio
+#' \code{1852*60*180/pi} = 6 366 707 m, en la que 1' de arco mide una milla náutica.
+#' Es el mismo criterio con el que el CAMP calcula el recorrido, así que si el recorrido
+#' corresponde a las posiciones tecleadas \code{error.dist} sale 0 (en N26, 113 de 126 lances
+#' coinciden al metro) y lo que se separa de 0 son lances con el recorrido desajustado.
+#'
+#' El radio es fijo y no depende de la latitud de la campaña: el CAMP usa el mismo en
+#' Porcupine, el Cantábrico y el Golfo de Cádiz, y \code{qcdistlan.camp64} tiene que
+#' reproducirlo, no corregirlo. Hasta la versión 0.2.2 se usaba \code{distHaversine()} con
+#' su radio por defecto (6 378 137 m, el ecuatorial), lo que desplazaba todo el gráfico de
+#' distancias en torno a +0,2\%.
+#'
+#' Respecto a la distancia real sobre el elipsoide WGS84, la esfera del CAMP se desvía según la
+#' latitud y el rumbo, siempre menos de un 0,4\% (unos 10 m en un lance de 3 km):
+#' \tabular{lrr}{
+#'   Zona \tab Norte-sur \tab Este-oeste \cr
+#'   Golfo de Cádiz (36,5ºN) \tab -0,14\% \tab +0,30\% \cr
+#'   Cantábrico (43,5ºN) \tab -0,02\% \tab +0,34\% \cr
+#'   Porcupine (52ºN) \tab +0,13\% \tab +0,39\% \cr
+#' }
+#' (la esfera infraestima en esos porcentajes). Es despreciable para el cálculo de abundancias por
+#' área barrida, pero explica que distancias calculadas con otros programas (p.ej.
+#' \code{geosphere::distGeo()}) no coincidan exactamente con el recorrido del CAMP.
 #'
 #' @param camp campaña a revisar los datos en formato Camp Xyy
 #' @param zona Origen de bases de datos: "cant" cantábrico, "porc"  Porcupine, "arsa" para el Golfo de Cádiz y "medi" para MEDITS
@@ -29,7 +46,7 @@
 #'   (rumbo vs. puntos de largada/virada) o \code{"all"} (los tres apilados con
 #'   \code{par(mfrow=c(3,1))}, como en la versión original de CampR)
 #' @param esc.mult factor de escala del texto en los gráficos (cex.lab, cex.axis, cex.main)
-#' @return Devuelve un data.frame con campaña, lance, recorrido, recorrido según la distancia geodésica sobre el elipsoide WGS84 entre largada y virada (\code{dist.hf}, calculada con \code{\link[geosphere]{distGeo}}), recorrido según la velocidad x el tiempo, velocidad, tiempo, rumbo, rumbo estimado según posiciones,velocidad calculada a partir de la distancia y el tiempo, y los porcentajes de errores de distancia, velocidad y rumbo. Si \code{plot} no es \code{"none"} además dibuja el gráfico correspondiente como efecto lateral.
+#' @return Devuelve un data.frame con campaña, lance, recorrido, recorrido calculado a partir de las posiciones de largada y virada con el mismo criterio que el CAMP (\code{dist.hf}: Haversine con 1' = 1 milla náutica, ver Details), recorrido según la velocidad x el tiempo, velocidad, tiempo, rumbo, rumbo estimado según posiciones,velocidad calculada a partir de la distancia y el tiempo, y los porcentajes de errores de distancia, velocidad y rumbo. Si \code{plot} no es \code{"none"} además dibuja el gráfico correspondiente como efecto lateral.
 #' @examples
 #' \dontrun{
 #' qcdistlan.camp64("C14","cant","local",pc.error=.01)
@@ -38,7 +55,7 @@
 #' qcdistlan.camp64("N12","cant","local",pc.error=2,plot="all")
 #' }
 #' @seealso \link{MapLansGPS64}
-#' @references \code{\link[geosphere]{distGeo}}: distancia geodésica sobre el elipsoide WGS84 (Karney, 2013. Algorithms for geodesics. J. Geodesy 87: 43-55), el mismo criterio con el que se calcula el recorrido en el CAMP
+#' @references \code{\link[geosphere]{distHaversine}}: distancia de círculo máximo con la fórmula de Haversine, aquí con \code{r = 1852*60*180/pi} (1' = 1 milla náutica) como en el CAMP
 #' @family Control de calidad
 #' @export
 qcdistlan.camp64<-function(camp,zona="cant",dns=c("local","serv"),todos=FALSE,pc.error=2,
@@ -47,8 +64,8 @@ qcdistlan.camp64<-function(camp,zona="cant",dns=c("local","serv"),todos=FALSE,pc
   dumblan<-datlan.camp64(camp,zona,dns,redux=FALSE,fill.dist=FALSE)
   dumblan$mins<-round(dumblan$haul.mins*dumblan$weight.time,1)
   dumblan$dist.vel<-round(c(dumblan$weight.time*dumblan$haul.mins)/60*dumblan$velocidad*1852,0)
-  dumblan$dist.hf<-round(geosphere::distGeo(dumblan[,c("longitud_l","latitud_l")],dumblan[,c("longitud_v","latitud_v")]))
-  # En el CAMP un recorrido no calculado se guarda como -9 (o NA): se rellena con la distancia geodésica (distGeo)
+  dumblan$dist.hf<-round(.dist_camp64(dumblan[,c("longitud_l","latitud_l")],dumblan[,c("longitud_v","latitud_v")]))
+  # En el CAMP un recorrido no calculado se guarda como -9 (o NA): se rellena con la distancia calculada como en el CAMP
   dumblan$recorrido<-.fill_recorrido64(dumblan$recorrido,dumblan$dist.hf,dumblan$lance,camp,
                                        nota=" Para esos lances error.dist es 0 por defecto.")
   dumblan$vel.dist<-round((dumblan$dist.hf/1852)/(dumblan$weight.time*dumblan$haul.mins/60),1)
