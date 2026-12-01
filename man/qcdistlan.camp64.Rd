@@ -31,7 +31,7 @@ qcdistlan.camp64(
 \item{esc.mult}{factor de escala del texto en los gráficos (cex.lab, cex.axis, cex.main)}
 }
 \value{
-Devuelve un data.frame con campaña, lance, recorrido, recorrido según la fórmula de Haversine, recorrido según la velocidad x el tiempo, velocidad, tiempo, rumbo, rumbo estimado según posiciones,velocidad calculada a partir de la distancia y el tiempo, y los porcentajes de errores de distancia, velocidad y rumbo. Si \code{plot} no es \code{"none"} además dibuja el gráfico correspondiente como efecto lateral.
+Devuelve un data.frame con campaña, lance, recorrido, recorrido calculado a partir de las posiciones de largada y virada con el mismo criterio que el CAMP (\code{dist.hf}: Haversine con 1' = 1 milla náutica, ver Details), recorrido según la velocidad x el tiempo, velocidad, tiempo, rumbo, rumbo estimado según posiciones,velocidad calculada a partir de la distancia y el tiempo, y los porcentajes de errores de distancia, velocidad y rumbo. Si \code{plot} no es \code{"none"} además dibuja el gráfico correspondiente como efecto lateral.
 }
 \description{
 Sirve para control de calidad y asegurarse que los datos de distancias y posiciones son correctos.
@@ -46,6 +46,32 @@ habían perdido en la migración a CampR64, donde la función solo devolvía la 
 De los tres gráficos, el de rumbo (\code{"course"}) es el más espurio: depende mucho
 de dónde termine el barco al final del lance y de cómo lo mueva la corriente, así que
 hay que interpretarlo con más cautela que los de distancia y velocidad.
+
+La distancia entre largada y virada (\code{dist.hf}) se calcula con la fórmula de
+Haversine (\code{geosphere::distHaversine()}) sobre una esfera de radio
+\code{1852*60*180/pi} = 6 366 707 m, en la que 1' de arco mide una milla náutica.
+Es el mismo criterio con el que el CAMP calcula el recorrido, así que si el recorrido
+corresponde a las posiciones tecleadas \code{error.dist} sale 0 y lo que se separa de 0 son
+lances con el recorrido desajustado. Comprobado en las tres zonas: coinciden al metro 113 de
+126 lances en N26 (Cantábrico), 85 de 86 en P09 (Porcupine) y 51 de 51 en 116 (Golfo de Cádiz).
+
+El radio es fijo y no depende de la latitud de la campaña: el CAMP usa el mismo en
+Porcupine, el Cantábrico y el Golfo de Cádiz, y \code{qcdistlan.camp64} tiene que
+reproducirlo, no corregirlo. Hasta la versión 0.2.2 se usaba \code{distHaversine()} con
+su radio por defecto (6 378 137 m, el ecuatorial), lo que desplazaba todo el gráfico de
+distancias en torno a +0,2\%.
+
+Respecto a la distancia real sobre el elipsoide WGS84, la esfera del CAMP se desvía según la
+latitud y el rumbo, siempre menos de un 0,4\% (unos 10 m en un lance de 3 km):
+\tabular{lrr}{
+  Zona \tab Norte-sur \tab Este-oeste \cr
+  Golfo de Cádiz (36,5ºN) \tab -0,14\% \tab +0,30\% \cr
+  Cantábrico (43,5ºN) \tab -0,02\% \tab +0,34\% \cr
+  Porcupine (52ºN) \tab +0,13\% \tab +0,39\% \cr
+}
+(la esfera infraestima en esos porcentajes). Es despreciable para el cálculo de abundancias por
+área barrida, pero explica que distancias calculadas con otros programas (p.ej.
+\code{geosphere::distGeo()}) no coincidan exactamente con el recorrido del CAMP.
 }
 \examples{
 \dontrun{
@@ -56,7 +82,7 @@ qcdistlan.camp64("N12","cant","local",pc.error=2,plot="all")
 }
 }
 \references{
-distHaversine function gives the haversine calculation of distance between two geographic points \code{\link[geosphere]{distHaversine}}
+\code{\link[geosphere]{distHaversine}}: distancia de círculo máximo con la fórmula de Haversine, aquí con \code{r = 1852*60*180/pi} (1' = 1 milla náutica) como en el CAMP
 }
 \seealso{
 \link{MapLansGPS64}
