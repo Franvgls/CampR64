@@ -24,15 +24,15 @@
 #' Porcupine, el Cantábrico y el Golfo de Cádiz, y \code{qcdistlan.camp64} tiene que
 #' reproducirlo, no corregirlo. Hasta la versión 0.2.2 se usaba \code{distHaversine()} con
 #' su radio por defecto (6 378 137 m, el ecuatorial), lo que desplazaba todo el gráfico de
-#' distancias en torno a +0,2\%.
+#' distancias en torno a +0,2%.
 #'
 #' Respecto a la distancia real sobre el elipsoide WGS84, la esfera del CAMP se desvía según la
-#' latitud y el rumbo, siempre menos de un 0,4\% (unos 10 m en un lance de 3 km):
+#' latitud y el rumbo, siempre menos de un 0,4% (unos 10 m en un lance de 3 km):
 #' \tabular{lrr}{
 #'   Zona \tab Norte-sur \tab Este-oeste \cr
-#'   Golfo de Cádiz (36,5ºN) \tab -0,14\% \tab +0,30\% \cr
-#'   Cantábrico (43,5ºN) \tab -0,02\% \tab +0,34\% \cr
-#'   Porcupine (52ºN) \tab +0,13\% \tab +0,39\% \cr
+#'   Golfo de Cádiz (36,5ºN) \tab -0,14% \tab +0,30% \cr
+#'   Cantábrico (43,5ºN) \tab -0,02% \tab +0,34% \cr
+#'   Porcupine (52ºN) \tab +0,13% \tab +0,39% \cr
 #' }
 #' (la esfera infraestima en esos porcentajes). Es despreciable para el cálculo de abundancias por
 #' área barrida, pero explica que distancias calculadas con otros programas (p.ej.

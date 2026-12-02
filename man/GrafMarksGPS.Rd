@@ -78,6 +78,7 @@ Other mapas:
 
 Other PescaWin: 
 \code{\link{Get.arte64}()},
+\code{\link{Get.log64}()},
 \code{\link{MapLansGPS64}()},
 \code{\link{arMapLansGPS64}()},
 \code{\link{pasa.arte64}()},

@@ -1,5 +1,19 @@
 # CampR64 (desarrollo)
 
+## Nuevas funciones
+* `qclog.camp64()`: control de calidad de los lances del CAMP frente al log de
+  maniobras del PescaWin (`LOG_XXX.csv`). Compara la largada del CAMP con FIRME
+  y la virada con VIRADA (posición, hora y fecha), el recorrido con la distancia
+  FIRME-VIRADA y la velocidad con la calculada a partir de ellas; avisa de
+  incoherencias del log y de lances que faltan en uno u otro, y da las
+  posiciones del log en el formato del CAMP. Detecta errores de tecleo que
+  `qcdistlan.camp64()` no ve (p.ej. N26: longitud de virada del lance 113,
+  año 1956 en el lance 6 y fecha del lance 98).
+* `Get.log64()`: lee el `LOG_XXX.csv` (o `logXXX.csv`) del PescaWin y normaliza
+  los cambios de formato dentro de una campaña (comillas, horas con y sin cero
+  inicial, años de dos o cuatro cifras). Por defecto lo busca en
+  `c:/gps/mrk/norte/` o `c:/gps/mrk/porc/` según `zona`, o en `folder`.
+
 ## Cambios
 * `qcdistlan.camp64()` y `datlan.camp64()` (y con ella `CAMPtoHH64()` y
   `CAMPtoHHnw64()` al rellenar recorridos con `fill.dist=TRUE`) calculan la
@@ -14,6 +28,10 @@
   las zonas (Porcupine, Cantábrico, Golfo de Cádiz), igual que en el CAMP; en la
   ayuda de `qcdistlan.camp64()` se detalla su desviación respecto al elipsoide
   WGS84 según la latitud (< 0,4 %). La columna `dist.hf` mantiene su nombre.
+* `Get.arte64()` y `pasa.arte64()` buscan los ficheros de Porcupine en
+  `mrk/porc/` (antes `mrk/porcupine/`). El directorio del PescaWin se resuelve
+  en una función interna común, `.gps_folder64()`, que usan también las
+  funciones del log.
 
 # CampR64 0.2.2
 Funciones auxiliares del PescaWin migradas desde CampR.

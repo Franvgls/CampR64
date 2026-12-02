@@ -2,7 +2,7 @@
 
 Generado automaticamente por `tools/build_index.R`. No editar a mano.
 
-Total funciones documentadas: **146**
+Total funciones documentadas: **151**
 
 ## abunds (2)
 
@@ -69,10 +69,11 @@ Total funciones documentadas: **146**
 | `NepFU31.camp64()` | NepFU31.camp64.R | Información anual sobre cigala en la FU31 en el Cantábrico | si | si |
 | `NepFUs.camp64()` | NepFUs.camp64.R | Información anual sobre cigala por FUs en el Cantábrico y Galicia | si | si |
 
-## Control de calidad (9)
+## Control de calidad (10)
 
 | Función | Fichero | Título | Export | @examples |
 |---|---|---|---|---|
+| `qclog.camp64()` | qclog.camp64.R | Compara los datos de los lances del CAMP con el log de maniobras del PescaWin | si | si |
 | `qcdistlan.camp64()` | qcdistlan.camp64.r | Comprueba la distancia recorrida en los lances y la consistencia con recorrido y la velocidad en los datos del CAMP | si | si |
 | `qcdtall64.camp()` | qcdtall64.camp.R | Revisión del histograma de distribución de tallas | si | si |
 | `qcdtallrev64.camp()` | qcdtallrev64.camp.R | Revisión de los histogramas de tallas de todas las especies de una campaña | si | si |
@@ -218,10 +219,12 @@ Total funciones documentadas: **146**
 | `grafhistbox64()` | grafhistbox64.R | Evolución en biomasa o abundancia de la especie en la serie histórica | si | si |
 | `grafhistbox64.comp()` | grafhistbox64.comp.r | Gráficas grafhistbox combinadas biomasa y peso | si | si |
 
-## PescaWin (2)
+## PescaWin (4)
 
 | Función | Fichero | Título | Export | @examples |
 |---|---|---|---|---|
+| `Get.arte64()` | Get.arte64.R | Transforma a DataFrame una salida del PescaWin de registro del arte | si | si |
+| `Get.log64()` | Get.log64.R | Lee el fichero de log de maniobras del PescaWin (LOG_XXX.csv) | si | si |
 | `pasa.arte64()` | pasa.arte64.R | Geometría del arte por lance a partir del registro del PescaWin | si | si |
 | `pasa.lan64()` | pasa.lan64.R | Lances de una campaña en formato PescaWin | si | si |
 
@@ -245,11 +248,13 @@ Total funciones documentadas: **146**
 | `list_shapes()` | shapes_utils.R | Listar shapes disponibles en CampR64 | si | no |
 | `read_shape()` | shapes_utils.R | Leer un shape interno de CampR64 como objeto sf | si | no |
 
-## Sin clasificar (22)
+## Sin clasificar (24)
 
 | Función | Fichero | Título | Export | @examples |
 |---|---|---|---|---|
+| `.dist_camp64()` | dist_camp64.R | Distancia entre largada y virada con el mismo criterio que el CAMP | no | no |
 | `.fill_recorrido64()` | fill_recorrido64.R | Rellena el recorrido ausente de los lances con la distancia calculada como en el CAMP (Haversine, 1' = 1 mn) | no | no |
+| `.gps_folder64()` | gps_folder64.R | Directorio de marcas del PescaWin según zona y origen | no | no |
 | `.ices_map_cant()` | utils-ceph.R | *(sin @title)* | no | no |
 | `binom64()` | binom64.r | Distribucion binomial: exitos necesarios para ser significativo | si | si |
 | `buscaFuncion64()` | buscaFuncion64.R | Busca funciones de CampR64 por palabra clave | si | si |

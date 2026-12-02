@@ -12,7 +12,7 @@
 #' @param dns Elige la raíz del PescaWin si `folder=NA`: "local" "c:/gps/", "serv" "z:/gps/". Se pueden cambiar con `options(CampR64.gps.local=...)` y `options(CampR64.gps.serv=...)`
 #' @param lan Lance o lances que se quieren revisar, si se deja en NA se toman todos los lances del fichero
 #' @param FileArte Prefijo del fichero de arte, el fichero leído es `paste0(folder,FileArte,camp,".csv")`
-#' @param folder Directorio del fichero de arte. Si NA la raíz según `dns` más "mrk/norte/", "mrk/porcupine/" o "mrk/arsa/" según `zona`
+#' @param folder Directorio del fichero de arte. Si NA la raíz según `dns` más "mrk/norte/", "mrk/porc/" o "mrk/arsa/" según `zona`
 #' @param gps Si T guarda las medianas por lance como lanXXX.csv en `folder`
 #' @param graphs Si T saca los gráficos de control por lance: un dispositivo por variable si hay varios lances, los tres juntos si sólo hay uno
 #' @param nmin Número mínimo de registros válidos en FIRME para dar las medianas de un lance
@@ -30,16 +30,7 @@
 pasa.arte64<-function(camp,zona="cant",dns=c("local","serv"),lan=NA,FileArte="Arte_",folder=NA,gps=FALSE,graphs=TRUE,nmin=3) {
   if (length(camp)>1) stop("Seleccionada más de una campaña, sólo se puede pasar una")
   dns<-match.arg(dns)
-  if (is.na(folder)) {
-    # Raíz del PescaWin en el ordenador o en el servidor, sin pasar por CampR64_paths
-    raiz<-getOption(paste0("CampR64.gps.",dns),ifelse(dns=="local","c:/gps/","z:/gps/"))
-    folder<-switch(tolower(substr(zona,1,4)),
-                   cant="mrk/norte/",
-                   porc="mrk/porcupine/",
-                   arsa="mrk/arsa/",
-                   stop("zona debe ser 'cant', 'porc' o 'arsa', o indicar folder"))
-    folder<-paste0(sub("[/\\\\]+$","",raiz),"/",folder)
-  }
+  folder<-.gps_folder64(zona,dns,folder)
   fich<-paste0(folder,FileArte,camp,".csv")
   if (!file.exists(fich)) stop("No existe el fichero ",fich)
   # Todo como texto: el PescaWin repite la cabecera en cada lance

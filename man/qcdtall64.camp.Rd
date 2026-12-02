@@ -66,6 +66,7 @@ Other Control de calidad:
 \code{\link{qcTalPez64.lan}()},
 \code{\link{qcdistlan.camp64}()},
 \code{\link{qcdtallrev64.camp}()},
-\code{\link{qclandatr.camp64}()}
+\code{\link{qclandatr.camp64}()},
+\code{\link{qclog.camp64}()}
 }
 \concept{Control de calidad}
