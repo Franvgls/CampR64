@@ -27,7 +27,7 @@ pasa.arte64(
 
 \item{FileArte}{Prefijo del fichero de arte, el fichero leído es \code{paste0(folder,FileArte,camp,".csv")}}
 
-\item{folder}{Directorio del fichero de arte. Si NA la raíz según \code{dns} más "mrk/norte/", "mrk/porcupine/" o "mrk/arsa/" según \code{zona}}
+\item{folder}{Directorio del fichero de arte. Si NA la raíz según \code{dns} más "mrk/norte/", "mrk/porc/" o "mrk/arsa/" según \code{zona}}
 
 \item{gps}{Si T guarda las medianas por lance como lanXXX.csv en \code{folder}}
 
@@ -64,6 +64,7 @@ pasa.arte64("N25","cant","local",lan=c(16,17))
 
 Other PescaWin: 
 \code{\link{Get.arte64}()},
+\code{\link{Get.log64}()},
 \code{\link{GrafMarksGPS}()},
 \code{\link{MapLansGPS64}()},
 \code{\link{arMapLansGPS64}()},

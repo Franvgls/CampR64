@@ -47,6 +47,7 @@ pasa.lan64("P25","porc",gps=TRUE,folder="c:/gps/lan/porcupin/")
 
 Other PescaWin: 
 \code{\link{Get.arte64}()},
+\code{\link{Get.log64}()},
 \code{\link{GrafMarksGPS}()},
 \code{\link{MapLansGPS64}()},
 \code{\link{arMapLansGPS64}()},

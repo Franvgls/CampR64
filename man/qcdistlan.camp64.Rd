@@ -64,10 +64,10 @@ distancias en torno a +0,2\%.
 Respecto a la distancia real sobre el elipsoide WGS84, la esfera del CAMP se desvía según la
 latitud y el rumbo, siempre menos de un 0,4\% (unos 10 m en un lance de 3 km):
 \tabular{lrr}{
-  Zona \tab Norte-sur \tab Este-oeste \cr
-  Golfo de Cádiz (36,5ºN) \tab -0,14\% \tab +0,30\% \cr
-  Cantábrico (43,5ºN) \tab -0,02\% \tab +0,34\% \cr
-  Porcupine (52ºN) \tab +0,13\% \tab +0,39\% \cr
+Zona \tab Norte-sur \tab Este-oeste \cr
+Golfo de Cádiz (36,5ºN) \tab -0,14\% \tab +0,30\% \cr
+Cantábrico (43,5ºN) \tab -0,02\% \tab +0,34\% \cr
+Porcupine (52ºN) \tab +0,13\% \tab +0,39\% \cr
 }
 (la esfera infraestima en esos porcentajes). Es despreciable para el cálculo de abundancias por
 área barrida, pero explica que distancias calculadas con otros programas (p.ej.
@@ -94,6 +94,7 @@ Other Control de calidad:
 \code{\link{qcTalPez64.lan}()},
 \code{\link{qcdtall64.camp}()},
 \code{\link{qcdtallrev64.camp}()},
-\code{\link{qclandatr.camp64}()}
+\code{\link{qclandatr.camp64}()},
+\code{\link{qclog.camp64}()}
 }
 \concept{Control de calidad}

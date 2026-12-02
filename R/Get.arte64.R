@@ -10,7 +10,7 @@
 #' @param dns Elige la raíz del PescaWin si `folder=NA`: "local" "c:/gps/", "serv" "z:/gps/". Se pueden cambiar con `options(CampR64.gps.local=...)` y `options(CampR64.gps.serv=...)`
 #' @param lan Lance o lances que se quieren revisar, si se deja en NA se toman todos los lances del fichero
 #' @param FileArte Prefijo del fichero de arte, el fichero leído es `paste0(folder,FileArte,camp,".csv")`
-#' @param folder Directorio del fichero de arte. Si NA la raíz según `dns` más "mrk/norte/", "mrk/porcupine/" o "mrk/arsa/" según `zona`
+#' @param folder Directorio del fichero de arte. Si NA la raíz según `dns` más "mrk/norte/", "mrk/porc/" o "mrk/arsa/" según `zona`
 #' @param nmin Número mínimo de registros válidos en FIRME para dar las medianas de un lance
 #' @return Devuelve (invisible) un data.frame con lance, dista_p (distancia entre puertas), abert_h (abertura de calones), abert_v (abertura vertical) en metros y n (registros válidos usados, tengan o no dato de los sensores). Los valores que no se han podido calcular son NA
 #' @note El PescaWin registra un 0 cuando no recibe dato de un sensor, y estos ceros se tratan como dato ausente. Si un sensor no da dato en un lance, su mediana es NA y su panel sale vacío (lo que ocurre con los calones de los lances 1, 3, 4 y 5 de P26). Si son los tres sensores (lances 14 a 25 de P26), el lance sigue en la salida con NA y se avisa con un mensaje. Si un sensor no tiene datos en ninguno de los lances seleccionados, su gráfico no se saca y también se avisa.
@@ -26,16 +26,7 @@
 Get.arte64<-function(camp,zona="cant",dns=c("local","serv"),lan=NA,FileArte="Arte_",folder=NA,gps=FALSE,nmin=3) {
   if (length(camp)>1) stop("Seleccionada más de una campaña, sólo se puede pasar una")
   dns<-match.arg(dns)
-  if (is.na(folder)) {
-    # Raíz del PescaWin en el ordenador o en el servidor, sin pasar por CampR64_paths
-    raiz<-getOption(paste0("CampR64.gps.",dns),ifelse(dns=="local","c:/gps/","z:/gps/"))
-    folder<-switch(tolower(substr(zona,1,4)),
-                   cant="mrk/norte/",
-                   porc="mrk/porcupine/",
-                   arsa="mrk/arsa/",
-                   stop("zona debe ser 'cant', 'porc' o 'arsa', o indicar folder"))
-    folder<-paste0(sub("[/\\\\]+$","",raiz),"/",folder)
-  }
+  folder<-.gps_folder64(zona,dns,folder)
   fich<-paste0(folder,FileArte,camp,".csv")
   if (!file.exists(fich)) stop("No existe el fichero ",fich)
   # Todo como texto: el PescaWin repite la cabecera en cada lance
