@@ -25,13 +25,13 @@ CAMPtoHH64<-function(camp,zona="cant",dns=c("local","serv"),quart=T,incl2=F,fill
        #Crea la columna del rectangulo ICES
        DB$icesrect<-paste0(DB$rectlat,DB$rectlong)
        DB$Gear="BAK"
-       DB$barco=ifelse(DB$barco=="MOL","29MO",ifelse(DB$barco=="CDS","CDS","29CD"))
-       DB$Warpdia=ifelse(DB$barco=="CDS",22,24)
-       DB$DoorType=ifelse(DB$barco=="CDS","WR","T4")
-       DB$DoorSurface=ifelse(substr(DB$barco,1,3)=="CDS",3.6,1.8)
-       DB$DoorWght=ifelse(substr(DB$barco,1,3)=="CDS",650,350)
+       DB$barco=.barco2ices64(DB$barco)
+       DB$Warpdia=ifelse(DB$barco=="29CD",22,24)
+       DB$DoorType=ifelse(DB$barco=="29CD","WR","T4")
+       DB$DoorSurface=ifelse(DB$barco=="29CD",3.6,1.8)
+       DB$DoorWght=ifelse(DB$barco=="29CD",650,350)
        if(quart) DB$quarter<-"4"
-       DB$lance<-formatC(DB$lance,flag=0,width=3)
+       DB$lance<-formatC(as.integer(DB$lance),flag="0",width=3)
        DB$StNo=DB$lance
     }
     if (zona=="porc") {
@@ -39,7 +39,7 @@ CAMPtoHH64<-function(camp,zona="cant",dns=c("local","serv"),quart=T,incl2=F,fill
       DB$rectlong<-cut(DB$longitud_l,breaks=seq(from=-15,to=-11,by=1),labels=rev(c("D8","D7","D6","D5"))) # ,"D9","D8"
        DB$rectlat<-cut(DB$latitud_l,breaks=seq(from=50.5,to=54,by=.5),labels=c(30:36))
        DB$icesrect<-paste0(DB$rectlat,DB$rectlong)
-       DB$barco="EZA"
+       DB$barco="29VE"
        DB$Gear="PORB"
        DB$DoorType="P"
        DB$DoorSurface=4.5
@@ -47,7 +47,7 @@ CAMPtoHH64<-function(camp,zona="cant",dns=c("local","serv"),quart=T,incl2=F,fill
        if(quart) DB$quarter<-"3"
        DB$Warpdia=20
        if(any(nchar(DB$lance)>2)) warning("Lances con más de 2 carácteres, Porcupine no suele tener más de 99 lances, revise datos")
-       DB$lance<-formatC(DB$lance,flag=0,width=2)
+       DB$lance<-formatC(as.integer(DB$lance),flag="0",width=2)
        DB$StNo<-DB$cuadricula
        DB$estrato<-cut(DB$prof_l,breaks=c(120,300,450,800),labels=c("E","F","G"))
     }
@@ -57,14 +57,14 @@ CAMPtoHH64<-function(camp,zona="cant",dns=c("local","serv"),quart=T,incl2=F,fill
       DB$rectlat<-paste0("0",cut(DB$latitud_l,breaks=seq(from=36.0,to=37.5,by=.5),labels=as.character(c(1:3))))
       DB$icesrect<-paste0(DB$rectlat,DB$rectlong)
       DB$Gear="BAK"
-      DB$barco=ifelse(substr(DB$barco,1,3)=="COR","CDS",ifelse(DB$barco=="MOL","29MO"))
-      DB$Warpdia=ifelse(DB$barco=="CDS",22,24)
+      DB$barco=.barco2ices64(DB$barco)
+      DB$Warpdia=ifelse(DB$barco=="29CD",22,24)
       DB$DoorType=ifelse(DB$year<2008,"WR","T4")
       DB$DoorSurface=ifelse(DB$year<2008,3.6,1.8)
       DB$DoorWght=ifelse(DB$year<2008,650,350)
       if(quart) DB$quarter<-ifelse(substr(camp,1,1)=="1","1","4")
       if(any(nchar(DB$lance)>2)) warning("Lances con más de 2 carácteres, Arsa no suele tener más de 99 lances, revise datos")
-      DB$lance<-formatC(DB$lance,flag=0,width=2)
+      DB$lance<-formatC(as.integer(DB$lance),flag="0",width=2)
       DB$StNo=DB$lance
       DB$estrato<-cut(DB$prof_l,breaks=c(1,30,100,200,500,770),labels=c("H1","H2","H3","H4","H5"))
     }

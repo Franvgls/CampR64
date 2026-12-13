@@ -20,6 +20,11 @@ CAMPtoHL64<-function(camp,zona="cant",dns=c("local","serv"),inclSpecie=FALSE,qua
   DB<-data.table::as.data.table(datlan.camp64(camp,zona,dns,redux=F,incl0 = F,incl2=incl2))
   ntalls <- data.table::as.data.table(readCampDBF("ntall", zona=zona,dns=dns, camp=camp))
   names(ntalls) <- tolower(names(ntalls))  
+  # read_dbf_simple() lee los campos de texto del DBF como character: lance y cate
+  # llegan como "6", "1"... y formatC(flag="0") rellenaría con espacios ("  6")
+  # en vez de ceros ("006"), perdiendo en el cruce con DB todos los lances < 100
+  ntalls$lance <- as.integer(ntalls$lance)
+  ntalls$cate  <- as.integer(ntalls$cate)
   especies <- data.table::as.data.table(readCampDBF("especies", zona,dns))
   names(especies) <- tolower(names(especies))
   names(especies)<-tolower(names(especies))
@@ -44,40 +49,42 @@ CAMPtoHL64<-function(camp,zona="cant",dns=c("local","serv"),inclSpecie=FALSE,qua
     export_path <- file.path(CampR64_paths[["local"]][[zona]], "peces.csv")
     write.csv(especies, export_path, row.names = FALSE)}
   if (substr(zona,1,4)=="cant") {
-    DB$barco=ifelse(DB$barco=="MOL","29MO",ifelse(DB$barco=="CDS","CDS","CD29"))
+    DB$barco=.barco2ices64(DB$barco)
     DB$Survey="SP-NORTH"
     DB$Gear="BAK"
     DB$GearEx=-9
-    DB$DoorType=ifelse(DB$barco=="CDS","W","P")
+    DB$DoorType=ifelse(DB$barco=="29CD","W","T4")
     if(quart) DB$quarter<-"4"
-    DB$lance<-formatC(DB$lance,flag=0,width=3)
-    ntalls$lance<-formatC(ntalls$lance,flag=0,width=3)
+    DB$lance<-formatC(as.integer(DB$lance),flag="0",width=3)
+    ntalls$lance<-formatC(as.integer(ntalls$lance),flag="0",width=3)
     DB$StNo=DB$lance
   }
   if (substr(zona,1,4)=="porc") {
-    DB$barco="EZA"
+    DB$barco="29VE"
     DB$Survey="SP-PORC"
     DB$Gear="PORB"
     DB$GearEx=-9
     DB$DoorType="P"
     if(quart) DB$quarter<-"3"
-    DB$lance<-formatC(DB$lance,flag=0,width=2)
-    ntalls$lance<-formatC(ntalls$lance,flag=0,width=2)
+    DB$lance<-formatC(as.integer(DB$lance),flag="0",width=2)
+    ntalls$lance<-formatC(as.integer(ntalls$lance),flag="0",width=2)
     DB$StNo<-DB$cuadricula
   }
   if (substr(zona,1,4)=="arsa") {
-    DB$barco=ifelse(substr(DB$barco,1,3)=="COR","CDS",ifelse(DB$barco=="MOL","29MO"))
+    DB$barco=.barco2ices64(DB$barco)
     DB$Survey="SP-ARSA"
     DB$Gear="BAK"
     DB$GearEx=-9
-    DB$DoorType=ifelse(substr(DB$barco,1,3)=="COR","W","P")
+    DB$DoorType=ifelse(DB$barco=="29CD","W","P")
     if(quart) DB$quarter<-ifelse(substr(camp,1,1)=="1","1","4")
-    DB$lance<-formatC(DB$lance,flag=0,width=2)
-    ntalls$lance<-formatC(ntalls$lance,flag=0,width=2)
+    DB$lance<-formatC(as.integer(DB$lance),flag="0",width=2)
+    ntalls$lance<-formatC(as.integer(ntalls$lance),flag="0",width=2)
     DB$StNo=DB$lance
   }
   DB <- as.data.frame(DB)[,c("year","Survey","barco","quarter","Gear","malletas","GearEx","DoorType","lance","StNo")]
   ntalls <- as.data.frame(ntalls)
+  fuera <- sort(unique(ntalls$lance[ntalls$grupo == 1 & !ntalls$lance %in% DB$lance]))
+  if (length(fuera)>0) message("Lances de ntall excluidos (validez 0 o >1, ver incl2): ",paste(fuera,collapse=","))
   ntalls <- ntalls[ntalls$lance %in% DB$lance, , drop=FALSE]
   ntalls <- ntalls[ntalls$grupo == 1, , drop=FALSE]
   ntalls$SubFact <- round(ntalls$peso_gr/ntalls$peso_m, 4)
@@ -119,5 +126,18 @@ CAMPtoHL64<-function(camp,zona="cant",dns=c("local","serv"),inclSpecie=FALSE,qua
     HL_north[is.na(HL_north$SpecCode),]
     warning("Algunas especies no tienen código AphiaID, conversión incompleta, revise especies.dbf")
   }
+  if (any(is.na(HL_north$Ship))) warning("Barco sin código ICES en camp.dbf, revise el campo barco")
   HL_north[order(HL_north$HaulNo,HL_north$SpecCode,HL_north$LngtClass),]               
+}
+
+# Convierte el código de barco del camp.dbf al código ICES (DATRAS) del barco
+# MOL -> 29MO (Miguel Oliver, desde 2013), CDS/COR -> 29CD (Cornide de Saavedra),
+# VIZ/EZA -> 29VE (Vizconde de Eza). Si ya viene en código ICES se respeta.
+.barco2ices64 <- function(barco) {
+  b <- toupper(trimws(as.character(barco)))
+  out <- rep(NA_character_, length(b))
+  out[b %in% c("MOL","29MO")] <- "29MO"
+  out[substr(b,1,3) %in% c("CDS","COR") | b %in% c("29CD","29CS")] <- "29CD"
+  out[b %in% c("VIZ","EZA","VDE","29VE")] <- "29VE"
+  out
 }
