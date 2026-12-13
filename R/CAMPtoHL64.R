@@ -9,13 +9,16 @@
 #' @param quart si F deja en cada lance el valor del trimestre en que se realizó el lance, si T se deja el que tiene la campaña por defecto, 1 para Arsa 1Q, 3 para Porcupine y 4 para Arsa 4Q y Demersales Northern Shelf
 #' @param incl2 Si F deja fuera los lances especiales que actualmente no se transmiten a DATRAS, si T los incluye
 #' @param export Si T crea un fichero csv con todos los datos corregidos (APHIAs) en el directorio CAMP donde está el especies.dbf este es importable al especies.dbf con un append from deli with , quitando todos los peces grupo="1"
+#' @param SpecVal Valor de SpecVal de los registros HL (1 por defecto; en los envíos de SP-NORTH a DATRAS se ha usado 2)
+#' @param LenMeasType Tipo de medida de talla (1 longitud total, código ICES). -9 si no se informa
+#' @param datras Si T devuelve los datos como se descargan de DATRAS con icesDatras: los -9 como NA, para comparar con getDATRAS(). Si F (por defecto) deja los -9 que exige el fichero de envío
 #' @return Devuelve un data.table con datos de cada especie en el formato HL de DATRAS. DATRAS requiere que los datos no tengan cabecera y el trimestre sea el que corresponde a la campaña, además de no tener "". Por ello se debe pasar a fichero con la orden: write.table(CAMPtoHH(Xyy,dns),"nombrearchivo.csv",sep=",",quote=F,col.names=F,row.names=F))
 #' @examples 
 #' \dontrun{
 #' CAMPtoHL64("P14","porc","local")
 #' }
 #' @export
-CAMPtoHL64<-function(camp,zona="cant",dns=c("local","serv"),inclSpecie=FALSE,quart=TRUE,incl2=FALSE,export=FALSE) {
+CAMPtoHL64<-function(camp,zona="cant",dns=c("local","serv"),inclSpecie=FALSE,quart=TRUE,incl2=FALSE,export=FALSE,SpecVal=1,LenMeasType=1,datras=FALSE) {
   if (length(camp)>1) {stop("seleccionadas más de una campaña, no se pueden sacar resultados de más de una")}
   DB<-data.table::as.data.table(datlan.camp64(camp,zona,dns,redux=F,incl0 = F,incl2=incl2))
   ntalls <- data.table::as.data.table(readCampDBF("ntall", zona=zona,dns=dns, camp=camp))
@@ -108,25 +111,29 @@ CAMPtoHL64<-function(camp,zona="cant",dns=c("local","serv"),inclSpecie=FALSE,qua
     HL_north<-data.table::data.table(RecordType="HL",Survey=DB1$Survey,Quarter=DB1$quarter,Country="ES",Ship=DB1$barco,Gear=DB1$Gear,
                                      SweepLngt=DB1$malletas,GearEx=DB1$GearEx,DoorType=DB1$DoorType,StNo=DB1$StNo,
                                      HaulNo=DB1$lance,Year=DB1$year,SpecCodeType="W",SpecCode=DB1$SpecCode,
-                                     specie=DB1$Specie,SpecVal=1,Sex=DB1$Sex,TotalNo=round(DB1$NoMeas*DB1$SubFact,2),
+                                     specie=DB1$Specie,SpecVal=SpecVal,Sex=DB1$Sex,TotalNo=round(DB1$NoMeas*DB1$SubFact,2),
                                      CatIdentifier=DB1$cate,NoMeas=DB1$NoMeas,SubFactor=DB1$SubFact,SubWgt=DB1$peso_m,
                                      CatCatchWgt=DB1$peso_gr,LngtCode=DB1$LngtCode,LngtClass=DB1$talla,
-                                     HLNoAtLngt=DB1$numer,DevStage=-9,LenMeasType=-9,
+                                     HLNoAtLngt=DB1$numer,DevStage=-9,LenMeasType=LenMeasType,
                                      DateofCalculation=format(Sys.Date(), "%Y%m%d"),Valid_Aphia=DB1$SpecCode)
   }
   else HL_north<-data.table::data.table(RecordType="HL",Survey=DB1$Survey,Quarter=DB1$quarter,Country="ES",Ship=DB1$barco,Gear=DB1$Gear,
                                         SweepLngt=DB1$malletas,GearEx=DB1$GearEx,DoorType=DB1$DoorType,StNo=DB1$StNo,
-                                        HaulNo=DB1$lance,Year=DB1$year,SpecCodeType="W",SpecCode=DB1$SpecCode,SpecVal=1,
+                                        HaulNo=DB1$lance,Year=DB1$year,SpecCodeType="W",SpecCode=DB1$SpecCode,SpecVal=SpecVal,
                                         Sex=DB1$Sex,TotalNo=round(DB1$NoMeas*DB1$SubFact,2),CatIdentifier=DB1$cate,
                                         NoMeas=DB1$NoMeas,SubFactor=DB1$SubFact,SubWgt=DB1$peso_m,
                                         CatCatchWgt=DB1$peso_gr,LngtCode=DB1$LngtCode,LngtClass=DB1$talla,
-                                        HLNoAtLngt=DB1$numer,DevStage=-9,LenMeasType=-9,
+                                        HLNoAtLngt=DB1$numer,DevStage=-9,LenMeasType=LenMeasType,
                                         DateofCalculation=format(Sys.Date(), "%Y%m%d"),Valid_Aphia=DB1$SpecCode)
   if (any(is.na(HL_north$SpecCode))) {
     HL_north[is.na(HL_north$SpecCode),]
     warning("Algunas especies no tienen código AphiaID, conversión incompleta, revise especies.dbf")
   }
   if (any(is.na(HL_north$Ship))) warning("Barco sin código ICES en camp.dbf, revise el campo barco")
+  # Tipos como en DATRAS/icesDatras: columnas numéricas como números (HaulNo, StNo,
+  # Quarter, SpecCode... dejan de ser texto); LngtCode sigue como texto si hay "."
+  HL_north[] <- lapply(HL_north, function(x) if (is.character(x)) utils::type.convert(x, as.is = TRUE) else x)
+  if (datras) HL_north[] <- lapply(HL_north, function(x) if (is.numeric(x)) replace(x, x == -9, NA) else x)
   HL_north[order(HL_north$HaulNo,HL_north$SpecCode,HL_north$LngtClass),]               
 }
 
