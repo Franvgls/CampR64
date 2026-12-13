@@ -9,7 +9,7 @@
 #' @param quart si F deja en cada lance el valor del trimestre en que se realizó el lance, si T se deja el que tiene la campaña por defecto, 1 para Arsa 1Q, 3 para Porcupine y 4 para Arsa 4Q y Demersales Northern Shelf
 #' @param incl2 Si F deja fuera los lances especiales que actualmente no se transmiten a DATRAS, si T los incluye
 #' @param export Si T crea un fichero csv con todos los datos corregidos (APHIAs) en el directorio CAMP donde está el especies.dbf este es importable al especies.dbf con un append from deli with , quitando todos los peces grupo="1"
-#' @param SpecVal Valor de SpecVal de los registros HL (1 por defecto; en los envíos de SP-NORTH a DATRAS se ha usado 2)
+#' @param SpecVal Código ICES SpecVal de los registros HL. 2 por defecto: información de tallas representativa, todas las especies (se puede hacer subset después). 1 representativa con uso completo en productos, 0 inválida, 3 composición de tallas incompleta, 4 sólo número total, 9 representativa pero no usar en productos DATRAS
 #' @param LenMeasType Tipo de medida de talla (1 longitud total, código ICES). -9 si no se informa
 #' @param datras Si T devuelve los datos como se descargan de DATRAS con icesDatras: los -9 como NA, para comparar con getDATRAS(). Si F (por defecto) deja los -9 que exige el fichero de envío
 #' @return Devuelve un data.table con datos de cada especie en el formato HL de DATRAS. DATRAS requiere que los datos no tengan cabecera y el trimestre sea el que corresponde a la campaña, además de no tener "". Por ello se debe pasar a fichero con la orden: write.table(CAMPtoHH(Xyy,dns),"nombrearchivo.csv",sep=",",quote=F,col.names=F,row.names=F))
@@ -18,7 +18,7 @@
 #' CAMPtoHL64("P14","porc","local")
 #' }
 #' @export
-CAMPtoHL64<-function(camp,zona="cant",dns=c("local","serv"),inclSpecie=FALSE,quart=TRUE,incl2=FALSE,export=FALSE,SpecVal=1,LenMeasType=1,datras=FALSE) {
+CAMPtoHL64<-function(camp,zona="cant",dns=c("local","serv"),inclSpecie=FALSE,quart=TRUE,incl2=FALSE,export=FALSE,SpecVal=2,LenMeasType=1,datras=FALSE) {
   if (length(camp)>1) {stop("seleccionadas más de una campaña, no se pueden sacar resultados de más de una")}
   DB<-data.table::as.data.table(datlan.camp64(camp,zona,dns,redux=F,incl0 = F,incl2=incl2))
   ntalls <- data.table::as.data.table(readCampDBF("ntall", zona=zona,dns=dns, camp=camp))
@@ -87,7 +87,14 @@ CAMPtoHL64<-function(camp,zona="cant",dns=c("local","serv"),inclSpecie=FALSE,qua
   DB <- as.data.frame(DB)[,c("year","Survey","barco","quarter","Gear","malletas","GearEx","DoorType","lance","StNo")]
   ntalls <- as.data.frame(ntalls)
   fuera <- sort(unique(ntalls$lance[ntalls$grupo == 1 & !ntalls$lance %in% DB$lance]))
-  if (length(fuera)>0) message("Lances de ntall excluidos (validez 0 o >1, ver incl2): ",paste(fuera,collapse=","))
+  if (length(fuera)>0) {
+    lanv <- readCampDBF("lance", zona, camp, dns)
+    names(lanv) <- tolower(names(lanv))
+    vfuera <- lanv$validez[match(as.integer(fuera), as.integer(lanv$lance))]
+    message("Lances con tallas en ntall que no salen en HL (lance:validez): ",
+            paste0(as.integer(fuera), ":", vfuera, collapse = ", "),
+            if (!incl2 && any(as.integer(vfuera) > 1, na.rm = TRUE)) "\nLos de validez >1 se incluyen con incl2=TRUE; los de validez 0 son lances nulos" else "")
+  }
   ntalls <- ntalls[ntalls$lance %in% DB$lance, , drop=FALSE]
   ntalls <- ntalls[ntalls$grupo == 1, , drop=FALSE]
   ntalls$SubFact <- round(ntalls$peso_gr/ntalls$peso_m, 4)

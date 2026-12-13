@@ -15,7 +15,7 @@
   `DoorType` en HL del Cantábrico pasa a "T4" (igual que en HH) salvo Cornide.
   Porcupine sale como 29VE en HH y HL.
 * `CAMPtoHH64()`: `lance` se pasa a entero antes de `formatC()`.
-* `CAMPtoHL64()`: nuevos argumentos `SpecVal` (1 por defecto), `LenMeasType`
+* `CAMPtoHL64()`: nuevos argumentos `SpecVal` (2 por defecto, todas las especies), `LenMeasType`
   (1, longitud total, antes -9) y `datras` (si `TRUE` cambia los -9 por `NA`,
   como los datos que descarga icesDatras, para compararlos con `getDATRAS()`).
   Las columnas numéricas (`HaulNo`, `StNo`, `Quarter`, `SpecCode`...) salen
