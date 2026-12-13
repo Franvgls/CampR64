@@ -2,7 +2,7 @@
 #'
 #' Muestra un listado de la biomasa y número medio de todas las especies capturadas de los grupos gr en una campaña o en una serie de campañas. Sustituye también a \code{ListFauna.camps} y \code{ListFauna.groups} de CampR.
 #' @param gr Grupo de la especie: 1 peces, 2 crustáceos 3 moluscos 4 equinodermos 5 invertebrados 6 para deshechos y otros. Admite varios grupos, i.e. c(1,2), y 9 para todos los grupos del 1 al 5 (como ListFauna.groups)
-#' @param camp Campaña o vector de campañas de las que se extrae el listado de especies capturadas: un año concreto (XX): Demersales "NXX", Porcupine "PXX", Arsa primavera "1XX" y Arsa otoño "2XX". Admite una serie, i.e. Nsh[25:27]
+#' @param camp Campaña o vector de campañas de las que se extrae el listado de especies capturadas: un año concreto (XX): Demersales "NXX", Porcupine "PXX", Arsa primavera "1XX" y Arsa otoño "2XX". Admite una serie, i.e. `Nsh[25:27]`
 #' @param zona Elige el origen de las bases de datos: Porcupine "porc", Cantábrico "cant", Golfo de Cádiz "arsa". 
 #' @param dns Elige si los datos se toman del ordenador ("local") o del servidor ("serv")
 #' @param cor.time Si T corrige las abundancias en función de la duración del lance

@@ -2,7 +2,7 @@
 #'
 #' Muestra las capturas totales sin estratificar, en peso y número, el número de lances en que aparece cada especie, el número de ejemplares medidos y las tallas mínima y máxima de todas las especies de uno o varios grupos en todos los lances de una campaña o de una serie de campañas. Sustituye a \code{ListFaunaTals.camp}, \code{ListFaunaTals.camps} y \code{ListFaunaTals.groups} de CampR.
 #' @param gr Grupo de la especie: 1 peces, 2 crustáceos 3 moluscos 4 equinodermos 5 invertebrados. 6 desechos y no orgánicos no se puede incluir. Admite varios grupos, i.e. c(1,2), y 9 para todos los grupos del 1 al 5 (como ListFaunaTals.groups)
-#' @param camp Campaña o vector de campañas de las que se extrae el listado: un año concreto (XX): Demersales "NXX", Porcupine "PXX", Arsa primavera "1XX" y Arsa otoño "2XX". Admite una serie, i.e. Nsh[25:27]
+#' @param camp Campaña o vector de campañas de las que se extrae el listado: un año concreto (XX): Demersales "NXX", Porcupine "PXX", Arsa primavera "1XX" y Arsa otoño "2XX". Admite una serie, i.e. `Nsh[25:27]`
 #' @param zona Elige el origen de las bases de datos: Porcupine "porc", Cantábrico "cant", Golfo de Cádiz "arsa"
 #' @param dns Elige si los datos se toman del ordenador ("local") o del servidor ("serv")
 #' @param excl.sect Sectores a excluir como carácter, se pueden elegir tanto los sectores como estratos, NA no excluye ninguno
