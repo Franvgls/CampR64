@@ -15,6 +15,9 @@
   `DoorType` en HL del Cantábrico pasa a "T4" (igual que en HH) salvo Cornide.
   Porcupine sale como 29VE en HH y HL.
 * `CAMPtoHH64()`: `lance` se pasa a entero antes de `formatC()`.
+* `CAMPtoHH64()`, `CAMPtoHL64()`, `CAMPtoHHnw64()` y `CAMPtoHLnw64()`: `incl2 = TRUE`
+  por defecto. Los lances especiales (validez 2 y 3) se envían a DATRAS con
+  `HaulVal = "A"`, así que deben estar en HH y en HL (p.ej. el lance 19 de N22).
 * `CAMPtoHL64()`: nuevos argumentos `SpecVal` (2 por defecto, todas las especies), `LenMeasType`
   (1, longitud total, antes -9) y `datras` (si `TRUE` cambia los -9 por `NA`,
   como los datos que descarga icesDatras, para compararlos con `getDATRAS()`).

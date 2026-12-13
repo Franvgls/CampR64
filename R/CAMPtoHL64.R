@@ -7,7 +7,7 @@
 #' @param dns elige datos del ordenador "local" o del servidor "serv" 
 #' @param inclSpecie si T incluye el nombre de la especie y el Código, si no sólo el Aphia
 #' @param quart si F deja en cada lance el valor del trimestre en que se realizó el lance, si T se deja el que tiene la campaña por defecto, 1 para Arsa 1Q, 3 para Porcupine y 4 para Arsa 4Q y Demersales Northern Shelf
-#' @param incl2 Si F deja fuera los lances especiales que actualmente no se transmiten a DATRAS, si T los incluye
+#' @param incl2 Si T (por defecto) incluye los lances especiales (validez 2 y 3), que se envían a DATRAS con HaulVal "A". Si F sólo salen los lances válidos (validez 1). Los lances nulos (validez 0) no salen nunca
 #' @param export Si T crea un fichero csv con todos los datos corregidos (APHIAs) en el directorio CAMP donde está el especies.dbf este es importable al especies.dbf con un append from deli with , quitando todos los peces grupo="1"
 #' @param SpecVal Código ICES SpecVal de los registros HL. 2 por defecto: información de tallas representativa, todas las especies (se puede hacer subset después). 1 representativa con uso completo en productos, 0 inválida, 3 composición de tallas incompleta, 4 sólo número total, 9 representativa pero no usar en productos DATRAS
 #' @param LenMeasType Tipo de medida de talla (1 longitud total, código ICES). -9 si no se informa
@@ -18,7 +18,7 @@
 #' CAMPtoHL64("P14","porc","local")
 #' }
 #' @export
-CAMPtoHL64<-function(camp,zona="cant",dns=c("local","serv"),inclSpecie=FALSE,quart=TRUE,incl2=FALSE,export=FALSE,SpecVal=2,LenMeasType=1,datras=FALSE) {
+CAMPtoHL64<-function(camp,zona="cant",dns=c("local","serv"),inclSpecie=FALSE,quart=TRUE,incl2=TRUE,export=FALSE,SpecVal=2,LenMeasType=1,datras=FALSE) {
   if (length(camp)>1) {stop("seleccionadas más de una campaña, no se pueden sacar resultados de más de una")}
   DB<-data.table::as.data.table(datlan.camp64(camp,zona,dns,redux=F,incl0 = F,incl2=incl2))
   ntalls <- data.table::as.data.table(readCampDBF("ntall", zona=zona,dns=dns, camp=camp))
