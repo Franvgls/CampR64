@@ -16,7 +16,7 @@ ListFaunaTals.camp64(
 \arguments{
 \item{gr}{Grupo de la especie: 1 peces, 2 crustáceos 3 moluscos 4 equinodermos 5 invertebrados. 6 desechos y no orgánicos no se puede incluir. Admite varios grupos, i.e. c(1,2), y 9 para todos los grupos del 1 al 5 (como ListFaunaTals.groups)}
 
-\item{camp}{Campaña o vector de campañas de las que se extrae el listado: un año concreto (XX): Demersales "NXX", Porcupine "PXX", Arsa primavera "1XX" y Arsa otoño "2XX". Admite una serie, i.e. Nsh\link{25:27}}
+\item{camp}{Campaña o vector de campañas de las que se extrae el listado: un año concreto (XX): Demersales "NXX", Porcupine "PXX", Arsa primavera "1XX" y Arsa otoño "2XX". Admite una serie, i.e. \code{Nsh[25:27]}}
 
 \item{zona}{Elige el origen de las bases de datos: Porcupine "porc", Cantábrico "cant", Golfo de Cádiz "arsa"}
 

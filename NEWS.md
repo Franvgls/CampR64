@@ -1,7 +1,39 @@
+# CampR64 0.2.3
+
+## Correcciones
+* `CAMPtoHL64()`: se perdían todos los lances con número menor de 100 (menor de 10
+  en Porcupine y ARSA). `read_dbf_simple()` lee `lance` de `ntallXXX.dbf` como
+  texto y `formatC(flag = 0)` sobre texto rellena con espacios (`"  6"`) en vez
+  de ceros (`"006"`), por lo que el cruce con los lances de `datlan.camp64()`
+  solo encontraba los de 3 cifras. Ahora `lance` y `cate` se pasan a entero
+  antes de formatear; `CatIdentifier` sale como entero.
+* `CAMPtoHL64()` informa con un mensaje de los lances de ntall que quedan fuera
+  por `validez` (0 o >1, ver `incl2`).
+* Códigos de barco ICES en `CAMPtoHL64()` y `CAMPtoHH64()` con la nueva función
+  interna `.barco2ices64()`: MOL -> 29MO, CDS/COR -> 29CD, VIZ/EZA -> 29VE
+  (antes el Miguel Oliver podía salir como "CD29" y en ARSA como `NA`).
+  `DoorType` en HL del Cantábrico pasa a "T4" (igual que en HH) salvo Cornide.
+  Porcupine sale como 29VE en HH y HL.
+* `CAMPtoHH64()`: `lance` se pasa a entero antes de `formatC()`.
+* `CAMPtoHH64()`, `CAMPtoHL64()`, `CAMPtoHHnw64()` y `CAMPtoHLnw64()`: `incl2 = TRUE`
+  por defecto. Los lances especiales (validez 2 y 3) se envían a DATRAS con
+  `HaulVal = "A"`, así que deben estar en HH y en HL (p.ej. el lance 19 de N22).
+* `CAMPtoHL64()`: nuevos argumentos `SpecVal` (2 por defecto, todas las especies), `LenMeasType`
+  (1, longitud total, antes -9) y `datras` (si `TRUE` cambia los -9 por `NA`,
+  como los datos que descarga icesDatras, para compararlos con `getDATRAS()`).
+  Las columnas numéricas (`HaulNo`, `StNo`, `Quarter`, `SpecCode`...) salen
+  como números y no como texto.
+
 # CampR64 0.2.2
 Funciones auxiliares del PescaWin migradas desde CampR.
 
 ## Nuevas funciones
+* `edadsect.camps64()`: recorre una serie de campañas (p.ej. `Nsh`) con
+  `edadsect.camp64()` y devuelve la matriz edades (filas) x años (columnas) del
+  total (o del sector pedido en `sect`), lista para guardar como dato;
+  `wide=FALSE` da la tabla larga `camp`, `year`, `edad`. Las campañas que fallan
+  (sin ALK, tallas fuera de la clave) salen con `NA` y un aviso sin parar el
+  bucle; con `file` va guardando un csv tras cada campaña.
 * `pasa.lan64()` (antes `pasa.lan` con RODBC): lances de la campaña en formato
   PescaWin (`long_l,lat_l,prof_l,long_v,lat_v,prof_v` en grados decimales con
   signo) leyendo el lanceXXX.dbf con `readCampDBF()`; `gps=TRUE` guarda
